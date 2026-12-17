@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9f7">
+  <meta name="description" content="转动好运转盘，从参与名单中随机抽出一人，查看头像和昵称。">
+  <title>好运转盘</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: #fff9f7;
+      color: #412236;
+      --berry: #a62260;
+      --muted: #725563;
+      --line: #ecd7df;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #6d1a4b; outline-offset: 5px; }
+    button:disabled { cursor: wait; }
+
+    .shell { width: min(1184px, calc(100% - 96px)); margin: 0 auto; }
+    .masthead { border-bottom: 1px solid var(--line); }
+    .masthead .shell { min-height: 76px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: .09em; }
+    .brand-mark { display: grid; width: 36px; aspect-ratio: 1; place-items: center; border-radius: 11px; background: #a62260; color: #ffe0a4; box-shadow: inset 0 0 0 1px #c64e82; }
+    .spark {
+      display: inline-block;
+      width: var(--size, 19px);
+      aspect-ratio: 1;
+      background: currentColor;
+      clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+    }
+    .sound { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #e7cdd8; border-radius: 100px; padding: 8px 13px; color: #68354f; background: #fffdfc; font-size: .875rem; }
+    .sound:hover, .sound[aria-pressed="true"] { background: #fce8ef; }
+    .sound-icon { font: 700 1.1rem/1 Georgia, serif; }
+
+    .layout { display: grid; grid-template-columns: minmax(300px, 2fr) minmax(0, 3.35fr); gap: clamp(36px, 6vw, 86px); align-items: center; padding-block: 38px 36px; }
+    .intro { padding-block: 8px; }
+    h1 { margin: 0; font-size: clamp(3rem, 5.05vw, 4.6rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.13; }
+    h1 span { display: block; color: #a62260; }
+    .intro-copy { margin: 21px 0 26px; color: var(--muted); font-size: 1rem; line-height: 1.75; }
+    .start-row { display: grid; justify-items: start; gap: 15px; }
+    .primary {
+      display: inline-flex;
+      min-height: 57px;
+      min-width: 210px;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 13px 24px;
+      border: 1px solid #9b1f58;
+      border-radius: 16px;
+      color: #fffdf9;
+      background: linear-gradient(155deg, #b73271, #9c2059);
+      box-shadow: 0 4px 0 #70133c, 0 8px 18px #86214d2b, inset 0 1px 0 #e77eaf;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+    }
+    .primary .spark { --size: 16px; color: #ffd991; }
+    .primary:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-2px); }
+    .primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #70133c, inset 0 1px 0 #e77eaf; }
+    .primary:disabled { filter: saturate(.6); }
+    .keyboard { margin: 0; min-height: 25px; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .875rem; }
+    kbd { border: 1px solid #ebd5de; border-bottom-width: 2px; padding: 1px 6px 2px; border-radius: 5px; font: inherit; line-height: 1.3; background: #fffdfc; }
+    .prizes { border-top: 1px solid var(--line); margin-top: 25px; padding-top: 18px; }
+    .prize-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .prize-heading h2 { margin: 0 0 4px; font-size: 1.03rem; }
+    .prize-heading p, .prize-rule { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.55; }
+    .prize-rule { margin-top: 12px; }
+    .secondary { min-height: 44px; padding: 8px 14px; border: 1px solid #e5c6d4; border-radius: 11px; background: #fffdfc; color: #8b2855; font-size: .875rem; font-weight: 700; white-space: nowrap; }
+    .secondary:hover:not(:disabled) { background: #fce8ef; }
+    .secondary:disabled { opacity: .6; }
+
+    .stage {
+      position: relative;
+      isolation: isolate;
+      aspect-ratio: 1.095;
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid #ecc0d3;
+      border-radius: 40px;
+      background:
+        radial-gradient(ellipse at 50% 42%, #fff1e6 0%, #fad5e4 50%, transparent 76%),
+        radial-gradient(ellipse at 100% 100%, #efd9fa 0%, transparent 63%),
+        linear-gradient(140deg, #f5cce1, #efbfdb 70%, #faded7);
+    }
+    .stage::before { content: ""; position: absolute; z-index: -2; inset: 13px; border: 1px solid #fff8f7a6; border-radius: 30px; background: radial-gradient(#ad5b8c46 .7px, transparent .85px) 0 0 / 9px 9px; mask-image: radial-gradient(ellipse at center, #0003 45%, #000 83%); }
+    .stage::after { content: ""; position: absolute; z-index: -2; width: 112%; height: 29%; transform: rotate(-34deg); border-block: 1px solid #fff4f5aa; background: linear-gradient(0deg, #fff7f431, transparent 60%, #fff7f452); }
+    .stage > .spark { position: absolute; pointer-events: none; }
+    .star-a { top: 14%; left: 11%; --size: 39px; color: #fffaf6; }
+    .star-b { top: 11%; left: 17%; --size: 15px; color: #c35b88; }
+    .star-c { top: 25%; right: 9.5%; --size: 28px; color: #fff7ee; }
+    .star-d { bottom: 15%; right: 11%; --size: 40px; color: #fffaf6; }
+    .star-e { bottom: 12%; right: 17%; --size: 15px; color: #be558b; }
+    .star-f { bottom: 22%; left: 10%; --size: 23px; color: #fff4e6; }
+    .star-g { top: 47%; left: 5%; --size: 12px; color: #be558b; }
+    .star-h { top: 54%; right: 5%; --size: 13px; color: #be558b; }
+
+    .wheel { position: relative; width: 79%; aspect-ratio: 1; container-type: inline-size; }
+    .wheel::before { content: ""; position: absolute; inset: -.3%; border: 1px solid #fff5edbf; border-radius: 50%; box-shadow: 0 0 32px 10px #fffbf1b8, inset 0 0 21px #f699c1; }
+    .wheel-shadow { position: absolute; z-index: -1; inset: 1%; border-radius: 50%; box-shadow: 0 22px 38px #6e264e49, 0 8px 10px #8529513b; }
+    .rotor { position: absolute; inset: 0; will-change: transform; }
+    .rotor canvas { display: block; width: 100%; height: 100%; }
+    .pointer { position: absolute; z-index: 2; width: 9.2%; height: 11.8%; top: -3.5%; left: 50%; transform: translateX(-50%) rotate(var(--pointer-tilt, 0deg)); transform-origin: 50% 20%; pointer-events: none; filter: drop-shadow(0 4px 4px #6b26498c); }
+    .pointer::before, .pointer::after { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 92% 19%, 97% 38%, 50% 100%, 3% 38%, 8% 19%); }
+    .pointer::before { background: linear-gradient(130deg, #fff1b9 1%, #e9a245 36%, #9f4d3c 83%); }
+    .pointer::after { inset: 8% 9% 12%; background: linear-gradient(130deg, #fffdfb 0%, #ffe598 40%, #ed9f3d 85%); }
+    .hub {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      width: 21%;
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .8cqw;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: linear-gradient(150deg, #fff9df, #efc284 38%, #b85e61 69%, #ffdb9f);
+      box-shadow: 0 5px 12px #5a163b79, 0 1px 2px #72374b;
+      color: #fff8ec;
+      isolation: isolate;
+      line-height: 1;
+    }
+    .hub::before { content: ""; position: absolute; z-index: -1; inset: 7%; border: 1px solid #8c1f51; border-radius: 50%; background: radial-gradient(circle at 33% 15%, #dd76a3, #b23672 48%, #861949 95%); box-shadow: inset 0 1px 0 #fda7ca, inset 0 -2px 5px #641336aa; }
+    .hub small { font-size: 2.45cqw; font-weight: 750; }
+    .hub .spark { display: none; --size: 3cqw; color: #ffe5a6; }
+    .hub strong { font-size: 6.25cqw; font-weight: 900; }
+    .hub:hover:not(:disabled) { filter: brightness(1.11); }
+    .hub:active:not(:disabled) { transform: translate(-50%, -47%); }
+    .stage-note { position: absolute; left: 18px; right: 18px; bottom: 3.5%; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; color: #70405e; font-size: .875rem; }
+    .stage[data-state="won"] .stage-note { color: #84184b; font-weight: 800; }
+
+    dialog {
+      --win-color: #f6a3c6;
+      width: min(410px, calc(100% - 36px));
+      max-height: calc(100% - 36px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid #edabbf;
+      border-radius: 26px;
+      color: #412236;
+      text-align: center;
+      background: #fff9f7;
+      box-shadow: 0 27px 70px #52223a69;
+    }
+    dialog[open] { animation: ticket-in 430ms cubic-bezier(.17,.72,.25,1.25) both; }
+    dialog::backdrop { background: #451b3691; backdrop-filter: blur(5px); }
+    .ticket-top { position: relative; padding: 28px 20px 23px; background: radial-gradient(ellipse at 50% 22%, var(--win-color), transparent 72%); }
+    .ticket-top::after { content: ""; position: absolute; bottom: 0; left: 20px; right: 20px; border-bottom: 1px dashed #c984a5; }
+    .dismiss { position: absolute; top: 11px; right: 11px; display: grid; width: 42px; height: 42px; place-items: center; padding: 0 0 3px; border: 0; border-radius: 50%; color: #74435f; background: transparent; font: 1.7rem/1 Georgia, serif; }
+    .dismiss:hover { background: #f4dce7; }
+    .result-icon { display: grid; place-items: center; width: 96px; height: 96px; object-fit: contain; margin: 0 auto 16px; border: 1px solid #fff; border-radius: 50%; background: #fff9ebc9; box-shadow: 0 5px 17px #9630522b; font-size: 2.5rem; }
+    .ticket-top .spark { position: absolute; top: 55px; color: #9e245d; --size: 25px; }
+    .ticket-top .spark:first-of-type { left: calc(50% - 76px); }
+    .ticket-top .spark:nth-of-type(2) { right: calc(50% - 80px); top: 77px; --size: 16px; }
+    .result-heading { margin: 0; font-weight: 700; font-size: .98rem; color: #7b3a59; }
+    .result-name { margin: 6px 0 0; color: #a62260; font-size: 2rem; font-weight: 900; line-height: 1.24; overflow-wrap: anywhere; }
+    .name-image { display: block; max-width: 100%; max-height: 54px; margin: 8px auto; border-radius: 5px; }
+    .name-image[hidden] { display: none; }
+    .entry img { width: 34px; height: 34px; flex-shrink: 0; object-fit: contain; border-radius: 6px; }
+    .result-slot { margin: 8px 0 0; color: var(--muted); font-size: .875rem; }
+    .ticket-bottom { padding: 23px 20px 27px; }
+    .ticket-bottom .primary { min-height: 49px; min-width: 180px; font-size: 1rem; }
+    .editor { width: min(670px, calc(100% - 28px)); text-align: left; }
+    .editor-form { display: flex; flex-direction: column; max-height: calc(100vh - 38px); max-height: calc(100dvh - 38px); }
+    .editor-head, .editor-foot { padding: 20px clamp(16px, 4vw, 27px); }
+    .editor-head { position: relative; padding-right: 56px; }
+    .editor-head h2 { margin: 0 0 5px; font-size: 1.3rem; }
+    .editor-head p { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+    .editor-foot { display: flex; justify-content: space-between; gap: 10px; align-items: center; border-top: 1px solid var(--line); }
+    .editor-foot p { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+    .editor-foot .primary { min-width: 105px; min-height: 44px; font-size: .9375rem; padding: 9px 14px; }
+    .entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 8px 12px; overflow-y: auto; min-height: 140px; max-height: 440px; padding: 9px clamp(16px, 4vw, 27px) 18px; }
+    .entry { display: flex; gap: 8px; align-items: center; min-width: 0; padding: 3px 8px; border: 1px solid var(--line); border-radius: 9px; background: #fffdfc; }
+    .entry:focus-within { outline: 2px solid #9c2059; outline-offset: 1px; }
+    .entry span { color: #793b5a; font-size: .875rem; font-variant-numeric: tabular-nums; }
+    .entry input { min-width: 0; width: 100%; height: 36px; border: 0; outline: none; background: transparent; color: #412236; font: inherit; }
+    #confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; margin: 0; padding: 0; border: 0; background: transparent; pointer-events: none; }
+    body:has(dialog[open]) { overflow: hidden; }
+
+    @keyframes ticket-in { from { opacity: 0; transform: translateY(16px) scale(.89) rotate(-3deg); } to { opacity: 1; transform: translateY(0) scale(1) rotate(0); } }
+
+    @media (max-width: 1000px) {
+      .shell { width: calc(100% - 56px); }
+      .layout { gap: 32px; grid-template-columns: minmax(265px, 1fr) minmax(0, 1.65fr); }
+      .intro-copy { margin-block: 16px 22px; }
+      .stage { aspect-ratio: 1; }
+      .wheel { width: 82%; }
+    }
+
+    @media (max-width: 760px) {
+      .shell { width: min(560px, calc(100% - 36px)); }
+      .masthead .shell { min-height: 62px; }
+      .layout { display: flex; flex-direction: column; gap: 18px; padding-block: 22px 28px; }
+      .intro { display: contents; }
+      .welcome { order: 0; text-align: center; }
+      h1 { font-size: clamp(1.7rem, 7.5vw, 3.05rem); }
+      h1 span { display: inline; }
+      .intro-copy { margin: 9px 0 0; font-size: .9375rem; }
+      .stage { order: 1; width: 100%; aspect-ratio: 1.04; border-radius: 29px; }
+      .stage::before { inset: 9px; border-radius: 22px; }
+      .stage-note { bottom: 3.4%; }
+      .start-row { order: 2; justify-items: center; }
+      .keyboard { display: none; }
+      .prizes { order: 3; width: 100%; margin-top: 4px; padding-top: 16px; }
+      .star-a, .star-d { --size: 26px; }
+      .star-c, .star-f { --size: 17px; }
+    }
+
+    @media (max-width: 360px) {
+      .shell { width: calc(100% - 24px); }
+      .stage { aspect-ratio: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><span class="spark"></span></span>好运转盘</div>
+      <button type="button" class="sound" id="sound" aria-label="抽奖音效" aria-pressed="false"><span class="sound-icon" aria-hidden="true">♫</span><span id="soundText" aria-hidden="true">音效关</span></button>
+    </div>
+  </header>
+
+  <main class="shell layout">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="welcome">
+        <h1 id="page-title">转一转，<span>碰个好运！</span></h1>
+        <p class="intro-copy">点击开始，从名单中等概率抽出一人。</p>
+      </div>
+      <div class="start-row">
+        <button class="primary" type="button" id="start"><span class="spark" aria-hidden="true"></span><span id="startText">开始抽奖</span></button>
+        <p class="keyboard"><kbd>空格</kbd>也可以开始抽奖</p>
+      </div>
+      <section class="prizes" aria-labelledby="prize-heading">
+        <div class="prize-heading">
+          <div><h2 id="prize-heading">参与名单</h2><p id="slotCount" role="status">共 40 人</p></div>
+          <button class="secondary" type="button" id="editSlots" aria-haspopup="dialog">查看名单</button>
+        </div>
+        <p class="prize-rule" id="drawRule">每人一格，外圈每一小格对应一人。每轮全员参与。</p>
+      </section>
+    </section>
+
+    <section class="stage" id="stage" aria-label="抽奖转盘">
+      <span class="spark star-a" aria-hidden="true"></span><span class="spark star-b" aria-hidden="true"></span>
+      <span class="spark star-c" aria-hidden="true"></span><span class="spark star-d" aria-hidden="true"></span>
+      <span class="spark star-e" aria-hidden="true"></span><span class="spark star-f" aria-hidden="true"></span>
+      <span class="spark star-g" aria-hidden="true"></span><span class="spark star-h" aria-hidden="true"></span>
+      <div class="wheel" id="wheel">
+        <div class="wheel-shadow" aria-hidden="true"></div>
+        <div class="rotor" id="rotor" aria-hidden="true">
+          <canvas id="wheelFace" width="500" height="500"></canvas>
+        </div>
+        <div class="pointer" id="pointer" aria-hidden="true"></div>
+        <button class="hub" type="button" id="hub" aria-label="转动转盘"><span class="spark" aria-hidden="true"></span><strong aria-hidden="true">转</strong><small>40 格</small></button>
+      </div>
+      <p class="stage-note" id="status" role="status" aria-live="polite">点击圆心也能开转</p>
+    </section>
+  </main>
+
+  <dialog id="result" aria-labelledby="resultHeading resultName">
+    <div class="ticket-top">
+      <button class="dismiss" type="button" id="dismiss" aria-label="关闭中奖结果" autofocus>×</button>
+      <span class="spark" aria-hidden="true"></span><span class="spark" aria-hidden="true"></span>
+      <img class="result-icon" id="resultAvatar" alt="中奖者头像">
+      <h2 class="result-heading" id="resultHeading">恭喜抽中</h2>
+      <p class="result-name" id="resultName"></p>
+      <img id="resultNameImage" class="name-image" alt="截图中的昵称原文" hidden>
+      <p class="result-slot" id="resultSlot" hidden></p>
+    </div>
+    <div class="ticket-bottom"><button class="primary" type="button" id="again"><span class="spark" aria-hidden="true"></span>再转一次</button></div>
+  </dialog>
+  <dialog class="editor" id="editor" aria-labelledby="editorTitle">
+    <form class="editor-form" id="editorForm" autocomplete="off">
+      <div class="editor-head">
+        <button class="dismiss" type="button" id="closeEditor" aria-label="关闭参与名单">×</button>
+        <h2 id="editorTitle" tabindex="-1" autofocus>参与名单</h2>
+        <p>可按编号核对头像、修改显示昵称。</p>
+      </div>
+      <div class="entry-grid" id="entryGrid"></div>
+      <div class="editor-foot"><p id="saveNote" role="status">昵称修改保存在当前浏览器。</p><button class="primary" type="submit">保存昵称</button></div>
+    </form>
+  </dialog>
+  <canvas id="confetti" aria-hidden="true" hidden></canvas>
+
+  <script type="application/json" id="participants">[{"id": "P001", "name": "嘉宾 01", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P002", "name": "嘉宾 02", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P003", "name": "嘉宾 03", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P004", "name": "嘉宾 04", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P005", "name": "嘉宾 05", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P006", "name": "嘉宾 06", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P007", "name": "嘉宾 07", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P008", "name": "嘉宾 08", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P009", "name": "嘉宾 09", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P010", "name": "嘉宾 10", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P011", "name": "嘉宾 11", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P012", "name": "嘉宾 12", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P013", "name": "嘉宾 13", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P014", "name": "嘉宾 14", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P015", "name": "嘉宾 15", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P016", "name": "嘉宾 16", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P017", "name": "嘉宾 17", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P018", "name": "嘉宾 18", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P019", "name": "嘉宾 19", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P020", "name": "嘉宾 20", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P021", "name": "嘉宾 21", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P022", "name": "嘉宾 22", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P023", "name": "嘉宾 23", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P024", "name": "嘉宾 24", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P025", "name": "嘉宾 25", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P026", "name": "嘉宾 26", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P027", "name": "嘉宾 27", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P028", "name": "嘉宾 28", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P029", "name": "嘉宾 29", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P030", "name": "嘉宾 30", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P031", "name": "嘉宾 31", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P032", "name": "嘉宾 32", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P033", "name": "嘉宾 33", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P034", "name": "嘉宾 34", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P035", "name": "嘉宾 35", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P036", "name": "嘉宾 36", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P037", "name": "嘉宾 37", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P038", "name": "嘉宾 38", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P039", "name": "嘉宾 39", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}, {"id": "P040", "name": "嘉宾 40", "avatar": "data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"%3E%3Ccircle cx=\"40\" cy=\"40\" r=\"40\" fill=\"%230d766d\"/%3E%3C/svg%3E"}]</script>
+  <script>
+    const people = JSON.parse(document.getElementById("participants").textContent);
+    const slotTotal = people.length;
+    const palette = ['#f6a3c6', '#f7b7ad', '#f9dca3', '#f8e8b7', '#cce3b4', '#bce4d3', '#c2e0ec', '#cacbf2', '#dac4f4', '#efc2e2'];
+    const slotsPerColor = 10;
+    const slotColor = index => palette[Math.floor(index / slotsPerColor) % palette.length];
+    const slotNumber = index => people[index].id;
+    const storageKey = 'luck-wheel-participants-40-names-v1';
+
+    const byId = id => document.getElementById(id);
+    const stage = byId('stage');
+    const wheel = byId('wheel');
+    const wheelFace = byId('wheelFace');
+    const rotor = byId('rotor');
+    const pointer = byId('pointer');
+    const startButton = byId('start');
+    const hub = byId('hub');
+    const status = byId('status');
+    const result = byId('result');
+    const editor = byId('editor');
+    const editSlots = byId('editSlots');
+    const entryGrid = byId('entryGrid');
+    const confetti = byId('confetti');
+    const soundButton = byId('sound');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const turn = 2 * Math.PI;
+    const wedge = turn / slotTotal;
+    const wedgeDegrees = 360 / slotTotal;
+    let slots = loadSlots();
+    let rotation = 0;
+    let spinning = false;
+    let winner = null;
+    let focusAfterResult = startButton;
+    let audio;
+    let soundEnabled = false;
+
+    function loadSlots() {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Empty slots also work without storage. */ }
+      return people.map(person => typeof saved?.[person.id] === 'string' && saved[person.id].trim()
+        ? saved[person.id].trim() : person.name);
+    }
+
+    byId('slotCount').textContent = `共 ${slotTotal} 人`;
+    const entries = slots.map((_, index) => {
+      const field = document.createElement('label');
+      field.className = 'entry';
+      const label = document.createElement('span');
+      label.textContent = slotNumber(index);
+      label.setAttribute('aria-hidden', 'true');
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.setAttribute('aria-label', `${slotNumber(index)} 的昵称`);
+      const avatar = document.createElement('img');
+      avatar.loading = 'lazy';
+      avatar.alt = '';
+      avatar.src = people[index].avatar;
+      input.placeholder = people[index].nameImage ? '特殊符号昵称' : '昵称未显示';
+      field.append(label, avatar, input);
+      entryGrid.append(field);
+      return input;
+    });
+
+    editSlots.addEventListener('click', () => {
+      if (spinning || result.open) return;
+      entries.forEach((input, index) => { input.value = slots[index]; });
+      editor.showModal();
+      entryGrid.scrollTop = 0;
+    });
+
+    byId('closeEditor').addEventListener('click', () => editor.close());
+    byId('editorForm').addEventListener('submit', event => {
+      event.preventDefault();
+      slots = entries.map((input, index) => input.value.trim() || people[index].name);
+      markWinner(null);
+      delete stage.dataset.state;
+      status.textContent = '点击圆心也能开转';
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(people.flatMap((person, i) => slots[i] === person.name ? [] : [[person.id, slots[i]]]))));
+      } catch {
+        byId('saveNote').textContent = '本次填写仅在当前页面有效。';
+        return;
+      }
+      byId('saveNote').textContent = '昵称修改保存在当前浏览器。';
+      editor.close();
+    });
+
+    function drawWheel() {
+      const size = Math.max(1, Math.ceil(wheel.clientWidth * Math.min(devicePixelRatio || 1, 2.5)));
+      if (wheelFace.width !== size) {
+        wheelFace.width = size;
+        wheelFace.height = size;
+      }
+      const ctx = wheelFace.getContext('2d');
+      ctx.setTransform(size / 500, 0, 0, size / 500, 0, 0);
+      ctx.clearRect(0, 0, 500, 500);
+      ctx.translate(250, 250);
+
+      function circle(radius, fill, stroke, width = 1) {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, turn);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+      }
+
+      const rim = ctx.createLinearGradient(-230, -245, 220, 240);
+      rim.addColorStop(0, '#fff2c5');
+      rim.addColorStop(.28, '#cf8c71');
+      rim.addColorStop(.49, '#fbe0a9');
+      rim.addColorStop(.67, '#b86c6b');
+      rim.addColorStop(.85, '#eeb485');
+      rim.addColorStop(1, '#8f4056');
+      circle(249, rim, '#b47767');
+      circle(245, '#b4676d', '#fff0c4', 1.6);
+      const rimBand = ctx.createLinearGradient(0, -232, 0, 232);
+      rimBand.addColorStop(0, '#de9e84');
+      rimBand.addColorStop(.52, '#9a4b62');
+      rimBand.addColorStop(1, '#b76c72');
+      circle(242, rimBand);
+      circle(226, '#783b50', '#fadbab', 1.7);
+
+      for (let index = 0; index < slotTotal; index += 1) {
+        const middle = index * wedge - Math.PI / 2;
+        const start = middle - wedge / 2;
+        const end = middle + wedge / 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 222, start, end);
+        ctx.arc(0, 0, 58, end, start, true);
+        ctx.closePath();
+        ctx.fillStyle = slotColor(index);
+        ctx.fill();
+        if (index % 2 === 1) {
+          ctx.fillStyle = '#66314d29';
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#61435494';
+        ctx.lineWidth = .62;
+        ctx.stroke();
+
+        if (index % slotsPerColor === 0) {
+          ctx.beginPath();
+          ctx.moveTo(58 * Math.cos(start), 58 * Math.sin(start));
+          ctx.lineTo(221 * Math.cos(start), 221 * Math.sin(start));
+          ctx.strokeStyle = '#fff9f1';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+
+      const finish = ctx.createRadialGradient(-36, -50, 20, 0, 0, 224);
+      finish.addColorStop(0, '#fffaf078');
+      finish.addColorStop(.69, '#fffaf010');
+      finish.addColorStop(.92, '#fff5ec18');
+      finish.addColorStop(1, '#823a6541');
+      circle(221, finish);
+      circle(60, '#ffdae7');
+      circle(213, null, '#fff5ed8a', 1.1);
+      circle(220, null, '#fff5e9', 2);
+      circle(71, null, '#fff9ef9e');
+
+      if (winner !== null) {
+        const middle = winner * wedge - Math.PI / 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 220, middle - wedge / 2, middle + wedge / 2);
+        ctx.arc(0, 0, 57, middle + wedge / 2, middle - wedge / 2, true);
+        ctx.closePath();
+        ctx.fillStyle = '#a62260';
+        ctx.fill();
+        ctx.strokeStyle = '#fff1bd';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // A ruler around the rim keeps individual slots visible even on small screens.
+      circle(204, null, '#fff8e9', 29);
+      for (let index = 0; index < slotTotal; index++) {
+        const angle = (index - .5) * wedge - Math.PI / 2;
+        const radius = index % 10 === 0 ? 202 : index % 5 === 0 ? 207 : 212;
+        ctx.beginPath();
+        ctx.moveTo(radius * Math.cos(angle), radius * Math.sin(angle));
+        ctx.lineTo(219 * Math.cos(angle), 219 * Math.sin(angle));
+        ctx.strokeStyle = index === winner ? '#a62260' : '#55303c';
+        ctx.lineWidth = index % 5 === 0 ? 1.5 : .95;
+        ctx.stroke();
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 10px sans-serif';
+      for (let number = 1; number <= slotTotal; number = number === 1 ? 25 : number + 25) {
+        const angle = (number - 1) * wedge - Math.PI / 2;
+        ctx.save();
+        ctx.translate(196 * Math.cos(angle), 196 * Math.sin(angle));
+        ctx.rotate(angle + Math.PI / 2);
+        ctx.fillStyle = '#533142';
+        ctx.fillText(String(number).padStart(3, '0'), 0, 0);
+        ctx.restore();
+      }
+      for (let index = 0; index < 32; index += 1) {
+        const angle = index * turn / 32;
+        ctx.save();
+        ctx.translate(Math.cos(angle) * 234, Math.sin(angle) * 234);
+        ctx.shadowBlur = 7;
+        ctx.shadowColor = '#fff1a9';
+        circle(4.2, '#fff1b6');
+        ctx.shadowBlur = 0;
+        circle(2.5, '#fffbdf');
+        ctx.restore();
+      }
+    }
+
+    drawWheel();
+    new ResizeObserver(drawWheel).observe(wheel);
+
+    const normalize = degrees => ((degrees % 360) + 360) % 360;
+
+    function randomIndex(count) {
+      if (!globalThis.crypto?.getRandomValues) return Math.floor(Math.random() * count);
+      const max = 2 ** 32 - (2 ** 32 % count);
+      const value = new Uint32Array(1);
+      do { crypto.getRandomValues(value); } while (value[0] >= max);
+      return value[0] % count;
+    }
+
+    function setRotation(degrees) {
+      rotor.style.transform = `rotate(${degrees}deg)`;
+    }
+
+    function playTone(frequency, delay, duration, volume, type) {
+      if (!soundEnabled || audio?.state !== 'running') return;
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      const when = audio.currentTime + delay;
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, when);
+      gain.gain.setValueAtTime(.0001, when);
+      gain.gain.exponentialRampToValueAtTime(volume, when + .008);
+      gain.gain.exponentialRampToValueAtTime(.0001, when + duration);
+      oscillator.connect(gain).connect(audio.destination);
+      oscillator.start(when);
+      oscillator.stop(when + duration);
+    }
+
+    soundButton.addEventListener('click', async () => {
+      if (soundEnabled) {
+        soundEnabled = false;
+      } else {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        try {
+          audio ??= new AudioContext();
+          if (audio.state !== 'running') await audio.resume();
+          soundEnabled = true;
+          playTone(784, 0, .14, .055, 'sine');
+        } catch { return; }
+      }
+      soundButton.setAttribute('aria-pressed', soundEnabled);
+      byId('soundText').textContent = soundEnabled ? '音效开' : '音效关';
+    });
+
+    function markWinner(index) {
+      winner = index;
+      drawWheel();
+    }
+
+    function reveal(index) {
+      const name = slots[index];
+      const person = people[index];
+      const position = person.id;
+      const showOriginal = Boolean(person.nameImage) && name === person.name;
+      const displayName = name || (showOriginal ? '特殊符号昵称' : '昵称未显示');
+      markWinner(index);
+      stage.dataset.state = 'won';
+      status.textContent = `抽中「${displayName}」 · ${position}`;
+      byId('startText').textContent = '开始抽奖';
+      spinning = false;
+      startButton.disabled = false;
+      hub.disabled = false;
+      editSlots.disabled = false;
+      result.style.setProperty('--win-color', slotColor(index));
+      byId('resultAvatar').src = person.avatar;
+      byId('resultName').textContent = displayName;
+      const nameImage = byId('resultNameImage');
+      nameImage.hidden = !showOriginal;
+      if (showOriginal) nameImage.src = person.nameImage;
+      else nameImage.removeAttribute('src');
+      byId('resultSlot').hidden = false;
+      byId('resultSlot').textContent = position;
+      result.showModal();
+      for (const [step, frequency] of [523.25, 659.25, 783.99, 1046.5].entries()) {
+        playTone(frequency, step * .098, .43, .075, 'sine');
+      }
+      if (!reducedMotion.matches) celebrate();
+    }
+
+    function spin(source) {
+      if (spinning || result.open || editor.open) return;
+      spinning = true;
+      focusAfterResult = source;
+      markWinner(null);
+      const selected = randomIndex(slotTotal);
+      const target = normalize(-selected * wedgeDegrees + (Math.random() - .5) * wedgeDegrees * .52);
+      const startAngle = rotation;
+      const travel = (5 + randomIndex(2)) * 360 + normalize(target - startAngle);
+      startButton.disabled = true;
+      hub.disabled = true;
+      editSlots.disabled = true;
+      byId('startText').textContent = '转动中…';
+      stage.dataset.state = 'spinning';
+      status.textContent = '转盘转动中…';
+      let startTime;
+      let lastBoundary = Math.floor((startAngle + wedgeDegrees / 2) / wedgeDegrees);
+      let tickTime = -Infinity;
+
+      function frame(now) {
+        startTime ??= now;
+        const progress = reducedMotion.matches ? 1 : Math.min((now - startTime) / 4300, 1);
+        // The curve starts gently and uses most of its time to slow toward the winner.
+        const motion = 1 - (1 - progress) ** 5 * (1 + 5 * progress);
+        const current = startAngle + motion * travel;
+        const boundary = Math.floor((current + wedgeDegrees / 2) / wedgeDegrees);
+        if (progress < 1) {
+          setRotation(current);
+          if (boundary !== lastBoundary) {
+            lastBoundary = boundary;
+            if (now - tickTime >= 65) {
+              tickTime = now;
+              playTone(520, 0, .045, .036, 'triangle');
+            }
+          }
+          pointer.style.setProperty('--pointer-tilt', `${-8 * Math.max(0, 1 - (now - tickTime) / 90)}deg`);
+          requestAnimationFrame(frame);
+          return;
+        }
+        rotation = target;
+        setRotation(rotation);
+        pointer.style.removeProperty('--pointer-tilt');
+        reveal(selected);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    startButton.addEventListener('click', () => spin(startButton));
+    hub.addEventListener('click', () => spin(hub));
+    document.addEventListener('keydown', event => {
+      if (event.code !== 'Space' || result.open || editor.open || event.target !== document.body) return;
+      event.preventDefault();
+      if (!event.repeat) spin(startButton);
+    });
+
+    let confettiFrame = 0;
+    function clearConfetti() {
+      cancelAnimationFrame(confettiFrame);
+      if (typeof confetti.hidePopover === 'function' && confetti.matches(':popover-open')) {
+        confetti.hidePopover();
+      }
+      confetti.hidden = true;
+    }
+
+    function celebrate() {
+      clearConfetti();
+      // A popover lets the paper pieces pass in front of the open modal.
+      confetti.hidden = false;
+      if (typeof confetti.showPopover === 'function') {
+        confetti.popover = 'manual';
+        confetti.showPopover();
+      }
+      const canvas = confetti;
+      const ctx = canvas.getContext('2d');
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const density = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = width * density;
+      canvas.height = height * density;
+      ctx.scale(density, density);
+      const colors = ['#ec619d', '#ffd16c', '#be96ef', '#68cfaa', '#fff8dd', '#fa8a72'];
+      const pieces = Array.from({ length: 104 }, (_, index) => {
+        const side = index % 2 === 0 ? 1 : -1;
+        return {
+          x: width * (side > 0 ? .14 : .86), y: height * .72,
+          vx: side * (65 + Math.random() * 345), vy: -330 - Math.random() * 440,
+          roll: Math.random() * turn, speed: (Math.random() - .5) * 14,
+          size: 4 + Math.random() * 8, color: colors[index % colors.length], circle: index % 8 === 0
+        };
+      });
+      let startTime;
+
+      function render(now) {
+        startTime ??= now;
+        const time = (now - startTime) / 1000;
+        ctx.clearRect(0, 0, width, height);
+        if (time > 2.3 || reducedMotion.matches) { clearConfetti(); return; }
+        ctx.globalAlpha = Math.min(1, (2.3 - time) * 2);
+        for (const piece of pieces) {
+          ctx.save();
+          ctx.translate(piece.x + piece.vx * time, piece.y + piece.vy * time + 375 * time ** 2);
+          ctx.rotate(piece.roll + piece.speed * time);
+          ctx.scale(Math.cos(piece.roll + time * 7), 1);
+          ctx.fillStyle = piece.color;
+          if (piece.circle) {
+            ctx.beginPath();
+            ctx.arc(0, 0, piece.size / 2, 0, turn);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-piece.size / 2, -piece.size * .7, piece.size, piece.size * 1.4);
+          }
+          ctx.restore();
+        }
+        confettiFrame = requestAnimationFrame(render);
+      }
+
+      confettiFrame = requestAnimationFrame(render);
+    }
+
+    byId('dismiss').addEventListener('click', () => result.close());
+    result.addEventListener('close', () => {
+      clearConfetti();
+      focusAfterResult.focus({ preventScroll: true });
+    });
+    byId('again').addEventListener('click', () => {
+      const source = focusAfterResult;
+      result.close();
+      spin(source);
+    });
+  </script>
+</body>
+</html>

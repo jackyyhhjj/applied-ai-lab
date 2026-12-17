@@ -1,0 +1,248 @@
+project:
+  name: ContinuousSignSentence
+  seed: 42
+
+paths:
+  corpus_root: data/raw/extracted/ISL_CSLRT_Corpus/ISL_CSLRT_Corpus
+  processed_dir: data/processed
+  run_dir: runs
+  translations_file: data/sentence_translations.yaml
+
+data:
+  sequence_length: 64
+  dataset_mode: full
+  selected_sentences:
+    - are you free today
+    - are you hiding something
+    - bring water for me
+    - can i help you
+    - can you repeat that please
+    - comb your hair
+    - congratulations
+    - could you please talk slower
+    - do me a favour
+    - do not abuse him
+    - do not be stubborn
+    - do not hurt me
+    - do not make me angry
+    - do not take it to the heart
+    - do not worry
+    - do you need something
+    - go and sleep
+    - had your food
+    - he came by train
+    - He is going into the room
+    - he is on the way
+    - he she is my friend
+    - he would be coming today
+    - help me
+    - hi how are you
+    - how are things
+    - how can i help you
+    - how can i trust you
+    - how dare you
+    - how old are you
+    - i am (age)
+    - i am afraid of that
+    - i am crying
+    - i am feeling bored
+    - i am feeling cold
+    - i am fine. thank you sir
+    - i am hungry
+    - i am in dilemma what to do
+    - i am not really sure
+    - i am really grateful
+    - i am sitting in the class
+    - i am so sorry to hear that
+    - i am suffering from fever
+    - i am tired
+    - i am very happy
+    - i can not help you there
+    - i do not agree
+    - i do not like it
+    - i do not mean it
+    - i dont agree
+    - i enjoyed a lot
+    - i got hurt
+    - i like you i love you
+    - i need water
+    - i promise
+    - i really appreciate it
+    - i somehow got to know about it
+    - i was stopped by some one
+    - it does not make any difference to me
+    - it was nice chatting with you
+    - let him take time
+    - my name is xxxxxxxx
+    - nice to meet you
+    - No need to worry dont worry
+    - now onwards he will never hurt you
+    - pour some more water into the glass
+    - prepare the bed
+    - serve the food
+    - shall we go outside
+    - speak softly
+    - take care of yourself
+    - tell me truth
+    - thank you so much
+    - that is so kind of you
+    - This place is beautiful
+    - try to understand
+    - turn on light turn off light
+    - we are all with you
+    - wear the shirt
+    - what are you doing
+    - what did you tell him
+    - what do you do
+    - what do you think
+    - what do you want to become
+    - what happened
+    - what have you planned for your career
+    - what is your phone number
+    - what you want
+    - when will the train leave
+    - where are you from
+    - which college school are you from
+    - who are you
+    - why are you angry
+    - why are you crying
+    - why are you disappointed
+    - you are bad
+    - you are good
+    - you are welcome
+    - you can do it
+    - you do anything, i do not care
+    - you need a medicine, take this one
+  chinese_translations:
+    are you free today: 你今天有空吗？
+    are you hiding something: 你在隐瞒什么？
+    bring water for me: 给我拿点水来。
+    can i help you: 我能帮你吗？
+    can you repeat that please: 你能请再说一遍吗？
+    comb your hair: 梳一下你的头发。
+    congratulations: 祝贺你。
+    could you please talk slower: 你能说慢一点吗？
+    do me a favour: 帮我一个忙。
+    do not abuse him: 不要辱骂他。
+    do not be stubborn: 不要固执。
+    do not hurt me: 不要伤害我。
+    do not make me angry: 不要惹我生气。
+    do not take it to the heart: 别往心里去。
+    do not worry: 不要担心。
+    do you need something: 你需要什么吗？
+    go and sleep: 去睡觉吧。
+    had your food: 你吃过饭了吗？
+    he came by train: 他坐火车来的。
+    He is going into the room: 他正走进房间。
+    he is on the way: 他在路上。
+    he she is my friend: 他/她是我的朋友。
+    he would be coming today: 他今天会来。
+    help me: 帮帮我。
+    hi how are you: 嗨，你好吗？
+    how are things: 近况怎么样？
+    how can i help you: 我怎么帮你？
+    how can i trust you: 我怎么相信你？
+    how dare you: 你怎么敢？
+    how old are you: 你多大了？
+    i am (age): 我今年（年龄）岁。
+    i am afraid of that: 我害怕那个。
+    i am crying: 我在哭。
+    i am feeling bored: 我觉得无聊。
+    i am feeling cold: 我觉得冷。
+    i am fine. thank you sir: 我很好，谢谢您，先生。
+    i am hungry: 我饿了。
+    i am in dilemma what to do: 我不知道该怎么办。
+    i am not really sure: 我不太确定。
+    i am really grateful: 我真的很感激。
+    i am sitting in the class: 我坐在教室里。
+    i am so sorry to hear that: 听到这个我很难过。
+    i am suffering from fever: 我发烧了。
+    i am tired: 我累了。
+    i am very happy: 我非常开心。
+    i can not help you there: 那里我帮不了你。
+    i do not agree: 我不同意。
+    i do not like it: 我不喜欢它。
+    i do not mean it: 我不是那个意思。
+    i dont agree: 我不同意。
+    i enjoyed a lot: 我玩得很开心。
+    i got hurt: 我受伤了。
+    i like you i love you: 我喜欢你，我爱你。
+    i need water: 我需要水。
+    i promise: 我保证。
+    i really appreciate it: 我真的很感激。
+    i somehow got to know about it: 我不知怎么就知道了这件事。
+    i was stopped by some one: 我被某人拦住了。
+    it does not make any difference to me: 这对我来说没有区别。
+    it was nice chatting with you: 和你聊天很愉快。
+    let him take time: 让他慢慢来。
+    my name is xxxxxxxx: 我的名字是 XXXXXXXX。
+    nice to meet you: 很高兴见到你。
+    No need to worry dont worry: 不用担心，别担心。
+    now onwards he will never hurt you: 从今以后他再也不会伤害你。
+    pour some more water into the glass: 往杯子里再倒些水。
+    prepare the bed: 整理一下床铺。
+    serve the food: 把食物端上来。
+    shall we go outside: 我们出去吗？
+    speak softly: 请小声说话。
+    take care of yourself: 请照顾好自己。
+    tell me truth: 告诉我真相。
+    thank you so much: 非常感谢你。
+    that is so kind of you: 你真是太好了。
+    This place is beautiful: 这个地方很漂亮。
+    try to understand: 尽量理解。
+    turn on light turn off light: 打开灯，关上灯。
+    we are all with you: 我们都支持你。
+    wear the shirt: 穿上这件衬衫。
+    what are you doing: 你在做什么？
+    what did you tell him: 你跟他说了什么？
+    what do you do: 你是做什么的？
+    what do you think: 你怎么想？
+    what do you want to become: 你想成为什么？
+    what happened: 发生什么了？
+    what have you planned for your career: 你对职业生涯有什么计划？
+    what is your phone number: 你的电话号码是多少？
+    what you want: 你想要什么？
+    when will the train leave: 火车什么时候开？
+    where are you from: 你来自哪里？
+    which college school are you from: 你来自哪所学院或学校？
+    who are you: 你是谁？
+    why are you angry: 你为什么生气？
+    why are you crying: 你为什么哭？
+    why are you disappointed: 你为什么失望？
+    you are bad: 你不好。
+    you are good: 你很好。
+    you are welcome: 不客气。
+    you can do it: 你可以做到。
+    you do anything, i do not care: 你做什么都行，我不在乎。
+    you need a medicine, take this one: 你需要药，就吃这一片。
+  full_sentence_mode:
+    enabled: true
+    top_k: 101
+
+model:
+  hidden_channels: 128
+  dropout: 0.2
+
+training:
+  batch_size: 8
+  epochs: 90
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  validation_ratio: 0.25
+  patience: 18
+  gradient_clip_norm: 1.0
+  use_external_finetune: true
+  augment:
+    enabled: true
+    noise_std: 0.012
+    scale_range: 0.08
+    shift_range: 0.05
+    dropout_prob: 0.035
+    time_mask_prob: 0.08
+
+runtime:
+  camera_index: 0
+  confidence_threshold: 0.65
+  manual_record_mode: true
+  min_record_seconds: 1.0
+  max_record_seconds: 8.0

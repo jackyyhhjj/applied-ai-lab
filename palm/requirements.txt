@@ -1,0 +1,7 @@
+mediapipe==0.10.11
+opencv-contrib-python<4.12
+numpy<2
+Pillow
+scikit-learn
+moderngl
+onnxruntime-directml==1.17.3

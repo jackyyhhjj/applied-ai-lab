@@ -1,0 +1,9 @@
+torch
+numpy
+pandas
+openpyxl
+opencv-python
+mediapipe==0.10.11
+PyYAML
+scikit-learn
+tkinterdnd2

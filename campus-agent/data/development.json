@@ -1,0 +1,23 @@
+{
+  "description":"人工构造开发集，仅用于发现错误与调整规则；不属于冻结测试集。",
+  "retrieval":[
+    {"id":"D-R1","query":"饭卡丢了如何补办","expected_id":"K3"},
+    {"id":"D-R2","query":"寝室灯坏了报修受理时间","expected_id":"K4"},
+    {"id":"D-R3","query":"校园网断了需要记录什么","expected_id":"K5"},
+    {"id":"D-R4","query":"图书馆座位怎么预约","expected_id":"K2"},
+    {"id":"D-R5","query":"选课调整在哪几周","expected_id":"K6"},
+    {"id":"D-R6","query":"今日菜价是多少","expected_id":null},
+    {"id":"D-R7","query":"股票价格现在多少","expected_id":null},
+    {"id":"D-R8","query":"我要开在校证明","expected_id":"K7"}
+  ],
+  "sentiment":[
+    {"id":"D-S1","text":"饭菜好吃，工作人员热情。","label":"正面"},
+    {"id":"D-S2","text":"排队太久，处理速度太慢。","label":"负面"},
+    {"id":"D-S3","text":"这次服务不满意。","label":"负面"},
+    {"id":"D-S4","text":"一点也不差。","label":"正面"},
+    {"id":"D-S5","text":"环境很干净，但是服务让我失望。","label":"负面"},
+    {"id":"D-S6","text":"之前断网，不过现在用起来顺畅。","label":"正面"},
+    {"id":"D-S7","text":"我在周三下午去过图书馆。","label":"中性"},
+    {"id":"D-S8","text":"灯已经换上，记录一下维修时间。","label":"中性"}
+  ]
+}
