@@ -12,4 +12,4 @@
 
 当前仅公开项目说明。原始工程、传感器型号和标定记录尚未归档，不提供可烧录固件或精度指标。
 
-[返回在线简历](https://jackyyhhjj.github.io/resume/#p10)
+[返回在线简历](https://jackyyhhjj.github.io/hongjia/#p10)

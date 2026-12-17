@@ -1,6 +1,6 @@
 # 于鸿嘉 / AI 应用与软件工程
 
-[在线简历](https://jackyyhhjj.github.io/resume/) · [技术博客](https://jackyyhhjj.github.io/)
+[在线简历](https://jackyyhhjj.github.io/hongjia/) · [技术博客](https://jackyyhhjj.github.io/)
 
 从视频关键点识别、模型微调到可追溯的业务办理。每个目录独立运行，Python 项目建议各自建虚拟环境。包含课程实验与 AI 辅助开发作品。
 
